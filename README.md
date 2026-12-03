@@ -2,6 +2,12 @@ StationFirst London
 
 A station-first rental search prototype for the UCL Entrepreneurs hackathon. Choose a London station, compare rental costs and requirements, and draft an enquiry to a letting agent about upcoming properties.
 
+## Why contact local agents directly?
+
+Online listings can lag behind what letting agents have available or expect to list soon. Once renters know their preferred station, budget, move-in date, tenancy length, and must-haves, they can send a clear brief to agents who cover that area. Agents can then recommend homes that fit, including upcoming properties that may not yet be advertised. This can save renters time they would otherwise spend checking multiple sites and going through listings one by one.
+
+StationFirst automatically drafts an editable email to a local letting agent using the selected filters. The draft includes the preferred station, search radius, budget, property preferences, move-in date, tenancy length, and must-haves, and asks the agent to recommend suitable homes. Renters can review and personalise the draft before sending it.
+
 ## Run the demo
 
 Open `london_station_first_rental_finder_tenancy.html` in Chrome, Edge, or another modern browser. The project is a single HTML file with no build step or backend. An internet connection is needed for the map, styles, and optional public data requests.
