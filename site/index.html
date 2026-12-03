@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RentStop London · Station-first rental finder</title>
+  <meta name="description" content="Explore London rental listings, local agents, parks and live departures around your station.">
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="./"><span class="logo" aria-hidden="true">●</span> RentStop <small>London</small></a><a href="#data-sources">Data sources ↓</a></header>
+<main>
+  <section class="search-panel" aria-labelledby="search-title">
+    <h1 id="search-title">Find a home near your stop.</h1>
+    <form id="stop-form">
+      <label>Station or area<input id="query" type="search" placeholder="e.g. Brixton" autocomplete="off"></label>
+      <label>Transport<select id="mode"><option value="">All transport</option><option value="tube">Tube</option><option value="rail">National Rail</option><option value="overground">Overground</option><option value="elizabeth">Elizabeth line</option><option value="dlr">DLR</option><option value="bus">Bus</option><option value="tram">Tram</option></select></label>
+      <label>Fare zone<select id="zone"><option value="">All zones</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label>Choose a stop<select id="stop" disabled><option>Loading stops…</option></select></label>
+      <button type="submit">Show stop</button>
+    </form>
+    <div id="stop-status" class="muted" role="status">Loading the London stop directory…</div>
+  </section>
+  <div class="area-head"><div><h2 id="area">London</h2><p id="area-meta" class="muted"></p></div><label>Search radius<select id="radius"><option value="0.5">0.5 km</option><option value="1">1 km</option><option value="2" selected>2 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="30">30 km</option></select></label></div>
+  <div class="columns">
+    <div class="map-column"><section class="panel">
+      <div id="map" aria-label="Map of the selected stop and nearby results"></div>
+      <div class="legend"><span><i class="stop"></i>Stop</span><span><i class="rental"></i>Rental</span><span><i class="agent"></i>Agent</span><span><i class="park"></i>Park</span><a id="map-link" href="https://www.openstreetmap.org/" target="_blank" rel="noopener">Open map ↗</a></div>
+    </section>
+    <section class="panel info"><h3>Next departures</h3><div id="departures" aria-live="polite">Select a stop to see TfL predictions.</div></section>
+    <section class="panel info"><h3>Monthly rent by borough</h3><p class="muted">Average private rent across new and existing tenancies, published by the Office for National Statistics.</p><label class="compact">Compare a borough<select id="borough" disabled><option>Loading…</option></select></label><div id="benchmark"></div></section></div>
+    <section class="panel results">
+      <nav aria-label="Nearby results"><button data-view="rentals" aria-pressed="true">Rentals</button><button data-view="agent" aria-pressed="false">Agents</button><button data-view="park" aria-pressed="false">Parks</button></nav>
+      <div id="rental-filters" class="filters"><label>Max rent (£/month)<input id="budget" type="number" min="0" placeholder="Any budget"></label><label>Bedrooms<select id="beds"><option value="">Any size</option><option value="0">Studio</option><option value="1">1 bedroom</option><option value="2">2 bedrooms</option><option value="3">3+ bedrooms</option></select></label><label>Listing area<select id="scope"><option value="near">Near this stop</option><option value="all">All supplied listings</option></select></label></div>
+      <p id="coverage" class="muted"></p><p id="result-status" role="status"></p><div id="cards"></div><button id="more" hidden>Show more</button>
+      <div class="outbound"><h3>Search rental platforms</h3><div class="links"><a href="https://www.openrent.co.uk/properties-to-rent/london" target="_blank" rel="noopener">OpenRent ↗</a><a href="https://www.rightmove.co.uk/property-to-rent/London.html" target="_blank" rel="noopener">Rightmove ↗</a><a href="https://www.zoopla.co.uk/to-rent/property/london/" target="_blank" rel="noopener">Zoopla ↗</a><a href="https://www.spareroom.co.uk/flatshare/london" target="_blank" rel="noopener">SpareRoom ↗</a></div><button id="enquire">Draft a local enquiry</button></div>
+    </section>
+  </div>
+  <footer id="data-sources"><h3>Data sources</h3><div id="source-status"></div><p>Powered by TfL Open Data. Contains OS data © Crown copyright and database rights and Geomni UK Map data © and database rights. Contains DfT NaPTAN and ONS data under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence</a>. Map and place data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></footer>
+</main>
+<dialog id="enquiry"><form method="dialog"><div class="dialog-head"><h2>Draft an enquiry</h2><button aria-label="Close">×</button></div></form>
+  <form id="draft-form"><p id="recipient"></p><div class="filters"><label>Budget (£/month)<input id="enquiry-budget" type="number" min="1" placeholder="Optional"></label><label>Move-in date<input id="move" type="date"></label></div><label>Must-haves<input id="features" placeholder="e.g. furnished, bills included"></label><button type="submit">Update draft</button></form><label>Editable message<textarea id="message" rows="6"></textarea></label><button id="copy">Copy message</button><small id="copy-status" role="status"></small>
+</dialog>
+</body></html>

@@ -1,0 +1,78 @@
+name: Refresh data and publish Pages
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Refresh all data sources
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: rentstop-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test data adapters
+        run: node --test
+      - name: Open the previous data snapshot
+        run: |
+          if git ls-remote --exit-code --heads origin refs/heads/live-data; then
+            git fetch --depth=1 origin refs/heads/live-data
+            git worktree add -b live-data "$RUNNER_TEMP/rentstop-data" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/rentstop-data"
+            git -C "$RUNNER_TEMP/rentstop-data" switch --orphan live-data
+          fi
+      - name: Refresh due sources
+        id: refresh
+        continue-on-error: true
+        env:
+          FORCE: ${{ inputs.force || false }}
+          TFL_APP_KEY: ${{ secrets.TFL_APP_KEY }}
+        run: |
+          export SNAPSHOT_DIR="$RUNNER_TEMP/rentstop-data"
+          if [[ "$FORCE" == "true" ]]; then node scripts/refresh.mjs --force; else node scripts/refresh.mjs; fi
+      - name: Save the freshest source snapshots
+        run: |
+          cd "$RUNNER_TEMP/rentstop-data"
+          cp "$GITHUB_WORKSPACE"/site/data/*.json .
+          git add -- '*.json'
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh London data snapshots'
+            git push origin HEAD:refs/heads/live-data
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - name: Record source status
+        id: status
+        run: echo "refresh=${{ steps.refresh.outcome }}" >> "$GITHUB_OUTPUT"
+    outputs:
+      refresh: ${{ steps.status.outputs.refresh }}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Flag a failed upstream refresh after publishing usable data
+        if: needs.build.outputs.refresh == 'failure'
+        run: exit 1
